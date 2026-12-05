@@ -1,0 +1,20 @@
+# yazi — config Termux/proot (variante de linux-mint/yazi/yazi.toml)
+# Sin escritorio: no hay Rendu ni Zed → .md se abre con $EDITOR (vim); "android" lo abre con una app de Android.
+
+[mgr]
+show_hidden = true
+linemode = "none"
+
+[opener]
+android = [
+  { run = 'termux-open %s1', desc = "Abrir con app de Android", orphan = true, for = "linux" },
+]
+
+[open]
+prepend_rules = [
+  { url = "*.md",       use = ["edit", "android", "reveal"] },
+  { url = "*.markdown", use = ["edit", "android", "reveal"] },
+  { url = "*.pdf",      use = ["android", "reveal"] },
+  { mime = "image/*",   use = ["android", "reveal"] },
+  { mime = "video/*",   use = ["android", "reveal"] },
+]
