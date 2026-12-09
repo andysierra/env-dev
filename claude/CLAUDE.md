@@ -10,3 +10,8 @@
 - **Estilo "parafernalia" rico (preferido).** Cuando el tema lo amerite, no te limites a un solo diagrama: combina VARIOS tipos de Mermaid (flowchart, sequence, state, class, ER, mindmap, etc.) junto con tablas y árboles en ASCII, priorizando lo visual sobre la prosa. Elige cada tipo según lo que mejor explique cada faceta del tema.
 - **Mostrar los diagramas Mermaid renderizados en el chat** cuando el cliente los soporte (Zed, claude.ai, extensiones IDE): escribir el bloque ```mermaid directamente en la respuesta (no en un subagente, no como imagen). En una terminal pura el bloque ```mermaid es el entregable (portable a cualquier visor Mermaid). Al renderizar archivos `.md` que contengan Mermaid, mostrarlos siempre renderizados en el chat.
 - **Sin toolchain:** Mermaid no necesita Java, PlantUML ni Graphviz. Para PNG en terminal pura (opcional): `mmdc` de `@mermaid-js/mermaid-cli`.
+
+# Apps Android nativas en esta tablet
+
+- Para crear, compilar, instalar o probar apps Android: cargar el skill **android-native** (toolchain ARM64 sin sudo, plantilla, trampas, adb).
+- Probar en el propio dispositivo: `eval "$(adb-tablet)"` (el puerto de adb inalámbrico cambia; nunca asumir uno fijo), luego install / screencap / uiautomator / logcat.

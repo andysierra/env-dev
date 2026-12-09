@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Reconecta adb a esta misma tablet por depuración inalámbrica (ya emparejada: ~/.android/adbkey).
+# El puerto cambia cada vez que se activa la depuración → se escanea 127.0.0.1:30000-50000.
+# Uso: eval "$(adb-tablet)"  → deja ANDROID_SERIAL exportado.  Requisito: Depuración inalámbrica ON.
+set -u
+[ -f ~/.android-env.sh ] && . ~/.android-env.sh
+adb start-server >/dev/null 2>&1
+cur=$(adb devices | awk '$2=="device" && $1 ~ /^127\.0\.0\.1:/ {print $1; exit}')
+if [ -n "$cur" ]; then echo "export ANDROID_SERIAL=$cur"; exit 0; fi
+adb devices | awk '$2=="offline"{print $1}' | xargs -r -n1 adb disconnect >/dev/null 2>&1
+ports=$(python3 -I - <<'PY'
+import asyncio
+async def probe(p):
+    try:
+        r, w = await asyncio.wait_for(asyncio.open_connection('127.0.0.1', p), 0.3); w.close(); return p
+    except Exception: return None
+async def main():
+    sem = asyncio.Semaphore(800)
+    async def go(p):
+        async with sem: return await probe(p)
+    res = await asyncio.gather(*(go(p) for p in range(30000, 50001)))
+    print(' '.join(str(p) for p in res if p))
+asyncio.run(main())
+PY
+)
+for p in $ports; do
+  out=$(timeout 5 adb connect 127.0.0.1:$p 2>&1)
+  if echo "$out" | grep -q '^connected\|already connected'; then
+    sleep 1
+    if adb -s 127.0.0.1:$p get-state 2>/dev/null | grep -q device; then echo "export ANDROID_SERIAL=127.0.0.1:$p"; exit 0; fi
+    adb disconnect 127.0.0.1:$p >/dev/null 2>&1
+  fi
+done
+echo "echo 'adb-tablet: no conecta. ¿Depuración inalámbrica ON? Si se perdió el emparejamiento: pantalla dividida + adb pair 127.0.0.1:<puerto-par> <código>' >&2; false"
+exit 1
